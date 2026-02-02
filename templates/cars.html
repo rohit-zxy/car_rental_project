@@ -1,0 +1,217 @@
+<!-- templates/cars.html - Car Listings Page -->
+<!-- This page displays all available cars with search and filter options -->
+
+{% extends "base.html" %}
+
+{% block title %}Browse Cars - Car Rental Service{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="bg-primary text-white py-5">
+    <div class="container">
+        <h1 class="mb-0"><i class="fas fa-car-side"></i> Browse Our Fleet</h1>
+        <p class="lead mb-0">Find the perfect car for your journey</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row">
+        <!-- Filter Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="filter-section">
+                <h5><i class="fas fa-filter"></i> Filter Cars</h5>
+                
+                <form method="GET" action="{{ url_for('cars') }}">
+                    <!-- Search by Name -->
+                    <div class="mb-3">
+                        <label class="form-label">Search</label>
+                        <input type="text" 
+                               class="form-control" 
+                               name="search" 
+                               id="carSearch"
+                               placeholder="Brand or Model"
+                               value="{{ request.args.get('search', '') }}">
+                    </div>
+
+                    <!-- Transmission Filter -->
+                    <div class="mb-3">
+                        <label class="form-label">Transmission</label>
+                        <select class="form-select" name="transmission">
+                            <option value="">All</option>
+                            <option value="Automatic" {% if request.args.get('transmission') == 'Automatic' %}selected{% endif %}>Automatic</option>
+                            <option value="Manual" {% if request.args.get('transmission') == 'Manual' %}selected{% endif %}>Manual</option>
+                        </select>
+                    </div>
+
+                    <!-- Fuel Type Filter -->
+                    <div class="mb-3">
+                        <label class="form-label">Fuel Type</label>
+                        <select class="form-select" name="fuel_type">
+                            <option value="">All</option>
+                            <option value="Petrol" {% if request.args.get('fuel_type') == 'Petrol' %}selected{% endif %}>Petrol</option>
+                            <option value="Diesel" {% if request.args.get('fuel_type') == 'Diesel' %}selected{% endif %}>Diesel</option>
+                            <option value="Electric" {% if request.args.get('fuel_type') == 'Electric' %}selected{% endif %}>Electric</option>
+                            <option value="Hybrid" {% if request.args.get('fuel_type') == 'Hybrid' %}selected{% endif %}>Hybrid</option>
+                        </select>
+                    </div>
+
+                    <!-- Price Range -->
+                    <div class="mb-3">
+                        <label class="form-label">Min Price per Day</label>
+                        <input type="number" 
+                               class="form-control" 
+                               name="min_price" 
+                               placeholder="$0"
+                               value="{{ request.args.get('min_price', '') }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Max Price per Day</label>
+                        <input type="number" 
+                               class="form-control" 
+                               name="max_price" 
+                               placeholder="$999"
+                               value="{{ request.args.get('max_price', '') }}">
+                    </div>
+
+                    <!-- Filter Buttons -->
+                    <button type="submit" class="btn btn-primary w-100 mb-2" id="applyFilters">
+                        <i class="fas fa-search"></i> Apply Filters
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary w-100" id="clearFilters">
+                        <i class="fas fa-times"></i> Clear Filters
+                    </button>
+                </form>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="card mt-3">
+                <div class="card-body text-center">
+                    <h6 class="card-title">Available Cars</h6>
+                    <h2 class="text-primary">{{ cars|length }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Car Listings -->
+        <div class="col-lg-9">
+            <!-- Results Info -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="mb-0">
+                    {% if request.args.get('search') or request.args.get('transmission') or request.args.get('fuel_type') %}
+                        Search Results ({{ cars|length }} found)
+                    {% else %}
+                        All Available Cars ({{ cars|length }})
+                    {% endif %}
+                </h5>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-primary active" title="Grid View">
+                        <i class="fas fa-th"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-primary" title="List View">
+                        <i class="fas fa-list"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Car Cards Grid -->
+            <div class="row car-container">
+                {% if cars %}
+                    {% for car in cars %}
+                    <div class="col-md-6 col-lg-4 mb-4 car-card">
+                        <div class="card h-100">
+                            <!-- Car Image -->
+                            <img src="{{ car.image_url if car.image_url else 'https://via.placeholder.com/400x300?text=No+Image' }}" 
+                                 class="card-img-top" 
+                                 alt="{{ car.brand }} {{ car.model }}"
+                                 onerror="this.src='https://via.placeholder.com/400x300?text=Image+Not+Available'">
+                            
+                            <!-- Availability Badge -->
+                            {% if car.is_available %}
+                            <span class="badge bg-success position-absolute m-2">Available</span>
+                            {% else %}
+                            <span class="badge bg-danger position-absolute m-2">Rented</span>
+                            {% endif %}
+                            
+                            <div class="card-body">
+                                <!-- Car Name -->
+                                <h5 class="card-title">{{ car.brand }} {{ car.model }}</h5>
+                                
+                                <!-- Car Specifications -->
+                                <div class="car-specs">
+                                    <span class="spec-badge">
+                                        <i class="fas fa-calendar"></i> {{ car.year }}
+                                    </span>
+                                    <span class="spec-badge">
+                                        <i class="fas fa-users"></i> {{ car.seats }} Seats
+                                    </span>
+                                    <span class="spec-badge">
+                                        <i class="fas fa-cog"></i> {{ car.transmission }}
+                                    </span>
+                                    <span class="spec-badge">
+                                        <i class="fas fa-gas-pump"></i> {{ car.fuel_type }}
+                                    </span>
+                                    {% if car.color %}
+                                    <span class="spec-badge">
+                                        <i class="fas fa-palette"></i> {{ car.color }}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Price -->
+                                <div class="price-tag">
+                                    ${{ "%.2f"|format(car.daily_rate) }}
+                                    <small>/ day</small>
+                                </div>
+                                
+                                <!-- Action Button -->
+                                {% if car.is_available %}
+                                    {% if session.user_id %}
+                                        <a href="{{ url_for('book_rental', car_id=car.id) }}" 
+                                           class="btn btn-primary w-100">
+                                            <i class="fas fa-calendar-check"></i> Book Now
+                                        </a>
+                                    {% else %}
+                                        <a href="{{ url_for('login') }}" 
+                                           class="btn btn-primary w-100">
+                                            <i class="fas fa-sign-in-alt"></i> Login to Book
+                                        </a>
+                                    {% endif %}
+                                {% else %}
+                                    <button class="btn btn-secondary w-100" disabled>
+                                        <i class="fas fa-ban"></i> Not Available
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <!-- No Results Message -->
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No cars found</h4>
+                        <p>Try adjusting your search filters</p>
+                        <a href="{{ url_for('cars') }}" class="btn btn-primary">
+                            <i class="fas fa-redo"></i> View All Cars
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Call to Action -->
+{% if not session.user_id %}
+<section class="bg-light py-5">
+    <div class="container text-center">
+        <h3 class="mb-3">Ready to Rent?</h3>
+        <p class="lead mb-4">Create an account to start booking your favorite cars</p>
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-user-plus"></i> Sign Up Now
+        </a>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

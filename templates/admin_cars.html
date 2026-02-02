@@ -1,0 +1,99 @@
+<!-- templates/admin_cars.html - Admin Car Management Page -->
+<!-- This page allows admins to view and manage all cars -->
+
+{% extends "base.html" %}
+
+{% block title %}Manage Cars - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-car"></i> Manage Cars</h2>
+        <a href="{{ url_for('add_car') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add New Car
+        </a>
+    </div>
+
+    <!-- Cars Table -->
+    <div class="table-container">
+        {% if cars %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Image</th>
+                            <th>Car Details</th>
+                            <th>Specifications</th>
+                            <th>Daily Rate</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for car in cars %}
+                        <tr>
+                            <td><strong>#{{ car.id }}</strong></td>
+                            <td>
+                                <img src="{{ car.image_url if car.image_url else 'https://via.placeholder.com/80' }}" 
+                                     alt="{{ car.brand }}" 
+                                     class="rounded" 
+                                     style="width: 80px; height: 60px; object-fit: cover;">
+                            </td>
+                            <td>
+                                <strong>{{ car.brand }} {{ car.model }}</strong><br>
+                                <small class="text-muted">{{ car.year }} | {{ car.color }}</small>
+                            </td>
+                            <td>
+                                <small>
+                                    <i class="fas fa-users"></i> {{ car.seats }} seats<br>
+                                    <i class="fas fa-cog"></i> {{ car.transmission }}<br>
+                                    <i class="fas fa-gas-pump"></i> {{ car.fuel_type }}
+                                </small>
+                            </td>
+                            <td><strong class="text-success">${{ "%.2f"|format(car.daily_rate) }}</strong></td>
+                            <td>
+                                {% if car.is_available %}
+                                    <span class="badge bg-success">Available</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Rented</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('edit_car', car_id=car.id) }}" 
+                                       class="btn btn-warning" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{{ url_for('delete_car', car_id=car.id) }}" 
+                                       class="btn btn-danger delete-confirm" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-car fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No cars in the system</h5>
+                <p>Add your first car to get started</p>
+                <a href="{{ url_for('add_car') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add Car
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Back Button -->
+    <div class="mt-3">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

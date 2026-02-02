@@ -1,0 +1,196 @@
+<!-- templates/admin_dashboard.html - Admin Dashboard Page -->
+<!-- This page is only accessible to administrators -->
+
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Car Rental Service{% endblock %}
+
+{% block content %}
+<!-- Dashboard Header -->
+<div class="dashboard-header">
+    <div class="container">
+        <h1><i class="fas fa-user-shield"></i> Admin Dashboard</h1>
+        <p class="lead mb-0">Manage your car rental business</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card primary">
+                <i class="fas fa-car"></i>
+                <h3>{{ total_cars }}</h3>
+                <p>Total Cars</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card success">
+                <i class="fas fa-users"></i>
+                <h3>{{ total_users }}</h3>
+                <p>Registered Users</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card warning">
+                <i class="fas fa-calendar-check"></i>
+                <h3>{{ active_rentals }}</h3>
+                <p>Active Rentals</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card danger">
+                <i class="fas fa-receipt"></i>
+                <h3>{{ total_rentals }}</h3>
+                <p>Total Bookings</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-3"><i class="fas fa-tasks"></i> Quick Actions</h5>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ url_for('add_car') }}" class="btn btn-primary">
+                            <i class="fas fa-plus-circle"></i> Add New Car
+                        </a>
+                        <a href="{{ url_for('admin_cars') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-car"></i> Manage Cars
+                        </a>
+                        <a href="{{ url_for('admin_rentals') }}" class="btn btn-outline-success">
+                            <i class="fas fa-calendar-alt"></i> View All Rentals
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Rentals -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-history"></i> Recent Rental Activity</h5>
+        </div>
+        <div class="card-body">
+            {% if recent_rentals %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Customer</th>
+                                <th>Car</th>
+                                <th>Dates</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rental in recent_rentals %}
+                            <tr>
+                                <td><strong>#{{ rental.id }}</strong></td>
+                                <td>
+                                    <strong>{{ rental.user.full_name }}</strong><br>
+                                    <small class="text-muted">{{ rental.user.email }}</small>
+                                </td>
+                                <td>
+                                    {{ rental.car.brand }} {{ rental.car.model }}<br>
+                                    <small class="text-muted">{{ rental.car.year }}</small>
+                                </td>
+                                <td>
+                                    {{ rental.start_date.strftime('%m/%d/%y') }} - {{ rental.end_date.strftime('%m/%d/%y') }}<br>
+                                    <small class="text-muted">{{ rental.calculate_days() }} days</small>
+                                </td>
+                                <td><strong class="text-success">${{ "%.2f"|format(rental.total_cost) }}</strong></td>
+                                <td>
+                                    {% if rental.status == 'Pending' %}
+                                        <span class="status-badge status-pending">Pending</span>
+                                    {% elif rental.status == 'Confirmed' %}
+                                        <span class="status-badge status-confirmed">Confirmed</span>
+                                    {% elif rental.status == 'Completed' %}
+                                        <span class="status-badge status-completed">Completed</span>
+                                    {% elif rental.status == 'Cancelled' %}
+                                        <span class="status-badge status-cancelled">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        {% if rental.status == 'Pending' %}
+                                            <a href="{{ url_for('update_rental_status', rental_id=rental.id, status='Confirmed') }}" 
+                                               class="btn btn-success" title="Confirm">
+                                                <i class="fas fa-check"></i>
+                                            </a>
+                                        {% elif rental.status == 'Confirmed' %}
+                                            <a href="{{ url_for('update_rental_status', rental_id=rental.id, status='Completed') }}" 
+                                               class="btn btn-primary" title="Mark Complete">
+                                                <i class="fas fa-flag-checkered"></i>
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('admin_rentals') }}" class="btn btn-outline-primary">
+                        View All Rentals <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No recent rental activity</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- System Information -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-chart-line"></i> Business Overview</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Total Revenue:</strong> <span class="text-success">${{ "%.2f"|format(recent_rentals|sum(attribute='total_cost') if recent_rentals else 0) }}</span></p>
+                    <p><strong>Available Cars:</strong> {{ total_cars }}</p>
+                    <p><strong>Active Customers:</strong> {{ total_users }}</p>
+                    <p class="mb-0"><strong>Completion Rate:</strong> 
+                        {% set completed = recent_rentals|selectattr('status', 'equalto', 'Completed')|list|length %}
+                        {% set total = recent_rentals|length %}
+                        <span class="text-info">{{ "%.1f"|format((completed / total * 100) if total > 0 else 0) }}%</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-tools"></i> System Tools</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary" onclick="window.print()">
+                            <i class="fas fa-print"></i> Print Reports
+                        </button>
+                        <button class="btn btn-outline-success">
+                            <i class="fas fa-file-export"></i> Export Data
+                        </button>
+                        <button class="btn btn-outline-info">
+                            <i class="fas fa-chart-bar"></i> View Analytics
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

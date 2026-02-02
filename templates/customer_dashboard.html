@@ -1,0 +1,199 @@
+<!-- templates/customer_dashboard.html - Customer Dashboard Page -->
+<!-- This page shows the customer's bookings and account overview -->
+
+{% extends "base.html" %}
+
+{% block title %}My Dashboard - Car Rental Service{% endblock %}
+
+{% block content %}
+<!-- Dashboard Header -->
+<div class="dashboard-header">
+    <div class="container">
+        <h1><i class="fas fa-tachometer-alt"></i> Welcome, {{ user.full_name }}!</h1>
+        <p class="lead mb-0">Manage your rentals and account information</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="stat-card primary">
+                <i class="fas fa-calendar-check"></i>
+                <h3>{{ rentals|selectattr('status', 'equalto', 'Confirmed')|list|length }}</h3>
+                <p>Active Rentals</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card success">
+                <i class="fas fa-check-circle"></i>
+                <h3>{{ rentals|selectattr('status', 'equalto', 'Completed')|list|length }}</h3>
+                <p>Completed Rentals</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card warning">
+                <i class="fas fa-clock"></i>
+                <h3>{{ rentals|selectattr('status', 'equalto', 'Pending')|list|length }}</h3>
+                <p>Pending Bookings</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-3"><i class="fas fa-rocket"></i> Quick Actions</h5>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ url_for('cars') }}" class="btn btn-primary">
+                            <i class="fas fa-car"></i> Browse Cars
+                        </a>
+                        <a href="{{ url_for('profile') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-user"></i> Edit Profile
+                        </a>
+                        <button class="btn btn-outline-secondary" onclick="window.print()">
+                            <i class="fas fa-print"></i> Print History
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Rentals Section -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-list"></i> My Rental History</h5>
+        </div>
+        <div class="card-body">
+            {% if rentals %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Car</th>
+                                <th>Pickup Date</th>
+                                <th>Return Date</th>
+                                <th>Days</th>
+                                <th>Total Cost</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rental in rentals %}
+                            <tr>
+                                <!-- Booking ID -->
+                                <td><strong>#{{ rental.id }}</strong></td>
+                                
+                                <!-- Car Information -->
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="{{ rental.car.image_url if rental.car.image_url else 'https://via.placeholder.com/50' }}" 
+                                             alt="{{ rental.car.brand }}" 
+                                             class="rounded me-2" 
+                                             style="width: 50px; height: 50px; object-fit: cover;">
+                                        <div>
+                                            <strong>{{ rental.car.brand }} {{ rental.car.model }}</strong><br>
+                                            <small class="text-muted">{{ rental.car.year }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                
+                                <!-- Dates -->
+                                <td>{{ rental.start_date.strftime('%b %d, %Y') }}</td>
+                                <td>{{ rental.end_date.strftime('%b %d, %Y') }}</td>
+                                
+                                <!-- Number of Days -->
+                                <td>{{ rental.calculate_days() }} days</td>
+                                
+                                <!-- Total Cost -->
+                                <td><strong class="text-success">${{ "%.2f"|format(rental.total_cost) }}</strong></td>
+                                
+                                <!-- Status Badge -->
+                                <td>
+                                    {% if rental.status == 'Pending' %}
+                                        <span class="status-badge status-pending">Pending</span>
+                                    {% elif rental.status == 'Confirmed' %}
+                                        <span class="status-badge status-confirmed">Confirmed</span>
+                                    {% elif rental.status == 'Completed' %}
+                                        <span class="status-badge status-completed">Completed</span>
+                                    {% elif rental.status == 'Cancelled' %}
+                                        <span class="status-badge status-cancelled">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                                
+                                <!-- Actions -->
+                                <td>
+                                    {% if rental.status in ['Pending', 'Confirmed'] %}
+                                        <a href="{{ url_for('cancel_rental', rental_id=rental.id) }}" 
+                                           class="btn btn-sm btn-danger cancel-rental">
+                                            <i class="fas fa-times"></i> Cancel
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <!-- No Rentals Message -->
+                <div class="text-center py-5">
+                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No rentals yet</h5>
+                    <p>Start by browsing our available cars</p>
+                    <a href="{{ url_for('cars') }}" class="btn btn-primary">
+                        <i class="fas fa-car"></i> Browse Cars
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Account Information -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-user-circle"></i> Account Information</h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2"><strong>Username:</strong> {{ user.username }}</p>
+                    <p class="mb-2"><strong>Email:</strong> {{ user.email }}</p>
+                    <p class="mb-2"><strong>Phone:</strong> {{ user.phone if user.phone else 'Not provided' }}</p>
+                    <p class="mb-0"><strong>Member Since:</strong> {{ user.created_at.strftime('%B %Y') }}</p>
+                    <hr>
+                    <a href="{{ url_for('profile') }}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-edit"></i> Edit Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-question-circle"></i> Need Help?</h6>
+                </div>
+                <div class="card-body">
+                    <p>If you have any questions or need assistance, we're here to help!</p>
+                    <ul class="list-unstyled mb-3">
+                        <li><i class="fas fa-phone text-primary"></i> Call: +1 (555) 123-4567</li>
+                        <li><i class="fas fa-envelope text-primary"></i> Email: support@carrental.com</li>
+                        <li><i class="fas fa-clock text-primary"></i> Hours: Mon-Fri, 9 AM - 6 PM</li>
+                    </ul>
+                    <a href="#" class="btn btn-sm btn-success">
+                        <i class="fab fa-whatsapp"></i> Chat with Us
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

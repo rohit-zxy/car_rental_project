@@ -1,0 +1,15 @@
+# requirements.txt
+# Python Dependencies for Car Rental Service Application
+# Install all dependencies using: pip install -r requirements.txt
+
+# Flask - Web Framework
+Flask==3.0.0
+
+# Flask-SQLAlchemy - Database ORM (Object-Relational Mapping)
+Flask-SQLAlchemy==3.1.1
+
+# Werkzeug - Password hashing and security utilities
+Werkzeug==3.0.1
+
+# SQLAlchemy - Database toolkit
+SQLAlchemy==2.0.23

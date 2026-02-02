@@ -1,0 +1,208 @@
+<!-- templates/index.html - Home/Landing Page -->
+<!-- This is the main landing page visitors see when they first visit the site -->
+
+{% extends "base.html" %}
+
+{% block title %}Home - Car Rental Service{% endblock %}
+
+{% block content %}
+<!-- Hero Section - Main banner with call to action -->
+<section class="hero-section">
+    <div class="container">
+        <h1><i class="fas fa-car"></i> Welcome to Car Rental Service</h1>
+        <p>Find Your Perfect Ride Today - Affordable, Reliable, and Convenient</p>
+        <div class="mt-4">
+            <a href="{{ url_for('cars') }}" class="btn btn-primary btn-lg me-3">
+                <i class="fas fa-search"></i> Browse Cars
+            </a>
+            {% if not session.user_id %}
+            <a href="{{ url_for('register') }}" class="btn btn-success btn-lg">
+                <i class="fas fa-user-plus"></i> Get Started
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="section-title">Why Choose Us?</h2>
+        <div class="row">
+            <!-- Feature 1 -->
+            <div class="col-md-4 mb-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-dollar-sign fa-3x mb-3 text-success"></i>
+                        <h4>Affordable Prices</h4>
+                        <p>Competitive rates with no hidden fees. Get the best value for your money.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Feature 2 -->
+            <div class="col-md-4 mb-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-car fa-3x mb-3 text-primary"></i>
+                        <h4>Wide Selection</h4>
+                        <p>Choose from a diverse fleet of well-maintained vehicles to suit your needs.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Feature 3 -->
+            <div class="col-md-4 mb-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-headset fa-3x mb-3 text-info"></i>
+                        <h4>24/7 Support</h4>
+                        <p>Our dedicated team is always ready to assist you whenever you need help.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Cars Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="section-title">Featured Cars</h2>
+        <div class="row">
+            {% if cars %}
+                {% for car in cars %}
+                <div class="col-md-4 mb-4">
+                    <div class="card car-card h-100">
+                        <!-- Car Image -->
+                        <img src="{{ car.image_url if car.image_url else 'https://via.placeholder.com/400x300?text=No+Image' }}" 
+                             class="card-img-top" 
+                             alt="{{ car.brand }} {{ car.model }}">
+                        
+                        <div class="card-body">
+                            <!-- Car Title -->
+                            <h5 class="card-title">{{ car.brand }} {{ car.model }}</h5>
+                            
+                            <!-- Car Specifications -->
+                            <div class="car-specs">
+                                <span class="spec-badge">
+                                    <i class="fas fa-calendar"></i> {{ car.year }}
+                                </span>
+                                <span class="spec-badge">
+                                    <i class="fas fa-users"></i> {{ car.seats }} Seats
+                                </span>
+                                <span class="spec-badge">
+                                    <i class="fas fa-cog"></i> {{ car.transmission }}
+                                </span>
+                                <span class="spec-badge">
+                                    <i class="fas fa-gas-pump"></i> {{ car.fuel_type }}
+                                </span>
+                            </div>
+                            
+                            <!-- Price -->
+                            <div class="price-tag">
+                                ${{ "%.2f"|format(car.daily_rate) }}
+                                <small>/ day</small>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            {% if session.user_id %}
+                                <a href="{{ url_for('book_rental', car_id=car.id) }}" 
+                                   class="btn btn-primary w-100">
+                                    <i class="fas fa-calendar-check"></i> Book Now
+                                </a>
+                            {% else %}
+                                <a href="{{ url_for('login') }}" 
+                                   class="btn btn-primary w-100">
+                                    <i class="fas fa-sign-in-alt"></i> Login to Book
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12 text-center py-5">
+                    <i class="fas fa-car fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No cars available at the moment</h4>
+                    <p>Please check back later</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- View All Cars Button -->
+        {% if cars %}
+        <div class="text-center mt-4">
+            <a href="{{ url_for('cars') }}" class="btn btn-outline-primary btn-lg">
+                <i class="fas fa-th"></i> View All Cars
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="section-title">How It Works</h2>
+        <div class="row">
+            <!-- Step 1 -->
+            <div class="col-md-3 text-center mb-4">
+                <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" 
+                     style="width: 80px; height: 80px;">
+                    <h2 class="mb-0">1</h2>
+                </div>
+                <h5>Choose a Car</h5>
+                <p>Browse our selection and pick your perfect vehicle</p>
+            </div>
+            
+            <!-- Step 2 -->
+            <div class="col-md-3 text-center mb-4">
+                <div class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center mb-3" 
+                     style="width: 80px; height: 80px;">
+                    <h2 class="mb-0">2</h2>
+                </div>
+                <h5>Select Dates</h5>
+                <p>Choose your rental start and end dates</p>
+            </div>
+            
+            <!-- Step 3 -->
+            <div class="col-md-3 text-center mb-4">
+                <div class="rounded-circle bg-info text-white d-inline-flex align-items-center justify-content-center mb-3" 
+                     style="width: 80px; height: 80px;">
+                    <h2 class="mb-0">3</h2>
+                </div>
+                <h5>Book & Pay</h5>
+                <p>Confirm your booking and make payment</p>
+            </div>
+            
+            <!-- Step 4 -->
+            <div class="col-md-3 text-center mb-4">
+                <div class="rounded-circle bg-warning text-white d-inline-flex align-items-center justify-content-center mb-3" 
+                     style="width: 80px; height: 80px;">
+                    <h2 class="mb-0">4</h2>
+                </div>
+                <h5>Hit the Road</h5>
+                <p>Pick up your car and enjoy your journey</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action Section -->
+<section class="py-5 bg-primary text-white text-center">
+    <div class="container">
+        <h2 class="mb-4">Ready to Get Started?</h2>
+        <p class="lead mb-4">Join thousands of satisfied customers and rent your perfect car today!</p>
+        {% if not session.user_id %}
+        <a href="{{ url_for('register') }}" class="btn btn-light btn-lg">
+            <i class="fas fa-user-plus"></i> Create Account Now
+        </a>
+        {% else %}
+        <a href="{{ url_for('cars') }}" class="btn btn-light btn-lg">
+            <i class="fas fa-car"></i> Browse Available Cars
+        </a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

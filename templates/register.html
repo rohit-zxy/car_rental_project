@@ -1,0 +1,143 @@
+<!-- templates/register.html - User Registration Page -->
+<!-- This page allows new users to create an account -->
+
+{% extends "base.html" %}
+
+{% block title %}Register - Car Rental Service{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="form-container">
+        <!-- Registration Form Header -->
+        <div class="text-center mb-4">
+            <i class="fas fa-user-plus fa-3x text-primary mb-3"></i>
+            <h2>Create Your Account</h2>
+            <p class="text-muted">Join us and start renting cars today!</p>
+        </div>
+
+        <!-- Registration Form -->
+        <form method="POST" action="{{ url_for('register') }}" id="registerForm">
+            <!-- Username Field -->
+            <div class="form-group mb-3">
+                <label for="username" class="form-label">
+                    <i class="fas fa-user"></i> Username *
+                </label>
+                <input type="text" 
+                       class="form-control" 
+                       id="username" 
+                       name="username" 
+                       placeholder="Choose a username"
+                       required>
+                <small class="text-muted">At least 3 characters, letters, numbers, and underscores only</small>
+            </div>
+
+            <!-- Email Field -->
+            <div class="form-group mb-3">
+                <label for="email" class="form-label">
+                    <i class="fas fa-envelope"></i> Email Address *
+                </label>
+                <input type="email" 
+                       class="form-control" 
+                       id="email" 
+                       name="email" 
+                       placeholder="your.email@example.com"
+                       required>
+            </div>
+
+            <!-- Full Name Field -->
+            <div class="form-group mb-3">
+                <label for="full_name" class="form-label">
+                    <i class="fas fa-id-card"></i> Full Name *
+                </label>
+                <input type="text" 
+                       class="form-control" 
+                       id="full_name" 
+                       name="full_name" 
+                       placeholder="John Doe"
+                       required>
+            </div>
+
+            <!-- Phone Field -->
+            <div class="form-group mb-3">
+                <label for="phone" class="form-label">
+                    <i class="fas fa-phone"></i> Phone Number
+                </label>
+                <input type="tel" 
+                       class="form-control" 
+                       id="phone" 
+                       name="phone" 
+                       placeholder="+1 (555) 123-4567">
+                <small class="text-muted">Optional - for account recovery and notifications</small>
+            </div>
+
+            <!-- Password Field -->
+            <div class="form-group mb-3">
+                <label for="password" class="form-label">
+                    <i class="fas fa-lock"></i> Password *
+                </label>
+                <input type="password" 
+                       class="form-control" 
+                       id="password" 
+                       name="password" 
+                       placeholder="Create a strong password"
+                       required>
+                <small class="text-muted">At least 6 characters</small>
+                <!-- Password strength indicator will be added here by JavaScript -->
+                <div id="passwordStrength"></div>
+            </div>
+
+            <!-- Confirm Password Field -->
+            <div class="form-group mb-4">
+                <label for="confirm_password" class="form-label">
+                    <i class="fas fa-lock"></i> Confirm Password *
+                </label>
+                <input type="password" 
+                       class="form-control" 
+                       id="confirm_password" 
+                       name="confirm_password" 
+                       placeholder="Re-enter your password"
+                       required>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn btn-primary w-100 mb-3">
+                <i class="fas fa-user-plus"></i> Create Account
+            </button>
+
+            <!-- Login Link -->
+            <div class="text-center">
+                <p class="mb-0">
+                    Already have an account? 
+                    <a href="{{ url_for('login') }}">Login here</a>
+                </p>
+            </div>
+        </form>
+    </div>
+
+    <!-- Additional Information -->
+    <div class="row mt-5">
+        <div class="col-md-4 text-center mb-3">
+            <i class="fas fa-shield-alt fa-2x text-primary mb-2"></i>
+            <h5>Secure</h5>
+            <p class="text-muted">Your data is encrypted and protected</p>
+        </div>
+        <div class="col-md-4 text-center mb-3">
+            <i class="fas fa-bolt fa-2x text-warning mb-2"></i>
+            <h5>Fast</h5>
+            <p class="text-muted">Quick registration process</p>
+        </div>
+        <div class="col-md-4 text-center mb-3">
+            <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+            <h5>Easy</h5>
+            <p class="text-muted">Simple and straightforward</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Additional registration-specific JavaScript can go here
+    console.log('Registration page loaded');
+</script>
+{% endblock %}

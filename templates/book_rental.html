@@ -1,0 +1,181 @@
+<!-- templates/book_rental.html - Book Rental Page -->
+<!-- This page allows users to book a specific car -->
+
+{% extends "base.html" %}
+
+{% block title %}Book {{ car.brand }} {{ car.model }} - Car Rental Service{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Page Header -->
+    <div class="text-center mb-5">
+        <h2><i class="fas fa-calendar-check"></i> Book Your Rental</h2>
+        <p class="text-muted">Complete the form below to reserve your car</p>
+    </div>
+
+    <div class="row">
+        <!-- Car Details Card -->
+        <div class="col-lg-5 mb-4">
+            <div class="card">
+                <img src="{{ car.image_url if car.image_url else 'https://via.placeholder.com/500x300?text=No+Image' }}" 
+                     class="card-img-top" 
+                     alt="{{ car.brand }} {{ car.model }}">
+                
+                <div class="card-body">
+                    <h4 class="card-title">{{ car.brand }} {{ car.model }}</h4>
+                    
+                    <!-- Car Specifications -->
+                    <div class="car-specs mb-3">
+                        <span class="spec-badge">
+                            <i class="fas fa-calendar"></i> {{ car.year }}
+                        </span>
+                        <span class="spec-badge">
+                            <i class="fas fa-users"></i> {{ car.seats }} Seats
+                        </span>
+                        <span class="spec-badge">
+                            <i class="fas fa-cog"></i> {{ car.transmission }}
+                        </span>
+                        <span class="spec-badge">
+                            <i class="fas fa-gas-pump"></i> {{ car.fuel_type }}
+                        </span>
+                        {% if car.color %}
+                        <span class="spec-badge">
+                            <i class="fas fa-palette"></i> {{ car.color }}
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Price Display -->
+                    <div class="price-tag">
+                        ${{ "%.2f"|format(car.daily_rate) }}
+                        <small>/ day</small>
+                    </div>
+
+                    <!-- Car Features -->
+                    <div class="mt-3">
+                        <h6><i class="fas fa-check-circle text-success"></i> Included Features:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Air Conditioning</li>
+                            <li><i class="fas fa-check text-success"></i> Insurance Coverage</li>
+                            <li><i class="fas fa-check text-success"></i> 24/7 Roadside Assistance</li>
+                            <li><i class="fas fa-check text-success"></i> Unlimited Mileage</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Form -->
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-4"><i class="fas fa-calendar-alt"></i> Select Your Dates</h5>
+                    
+                    <form method="POST" action="{{ url_for('book_rental', car_id=car.id) }}" id="bookingForm">
+                        <!-- Start Date -->
+                        <div class="form-group mb-3">
+                            <label for="start_date" class="form-label">
+                                <i class="fas fa-calendar-day"></i> Pickup Date *
+                            </label>
+                            <input type="date" 
+                                   class="form-control" 
+                                   id="start_date" 
+                                   name="start_date" 
+                                   required>
+                            <small class="text-muted">Select the date you want to pick up the car</small>
+                        </div>
+
+                        <!-- End Date -->
+                        <div class="form-group mb-4">
+                            <label for="end_date" class="form-label">
+                                <i class="fas fa-calendar-day"></i> Return Date *
+                            </label>
+                            <input type="date" 
+                                   class="form-control" 
+                                   id="end_date" 
+                                   name="end_date" 
+                                   required>
+                            <small class="text-muted">Select the date you want to return the car</small>
+                        </div>
+
+                        <!-- Hidden field to store daily rate for JavaScript calculation -->
+                        <input type="hidden" id="daily_rate_value" value="{{ car.daily_rate }}">
+
+                        <!-- Rental Summary (will be populated by JavaScript) -->
+                        <div id="rental_summary"></div>
+
+                        <!-- Terms and Conditions -->
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" 
+                                   type="checkbox" 
+                                   id="agree_terms" 
+                                   required>
+                            <label class="form-check-label" for="agree_terms">
+                                I agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">Terms and Conditions</a>
+                            </label>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-calendar-check"></i> Confirm Booking
+                            </button>
+                            <a href="{{ url_for('cars') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Cars
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Important Information -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h6 class="card-title"><i class="fas fa-info-circle text-info"></i> Important Information</h6>
+                    <ul class="small mb-0">
+                        <li>Valid driver's license required</li>
+                        <li>Minimum age requirement: 21 years</li>
+                        <li>Credit card required for security deposit</li>
+                        <li>Fuel tank should be returned full</li>
+                        <li>Cancellation allowed up to 24 hours before pickup</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Terms and Conditions Modal -->
+<div class="modal fade" id="termsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-file-contract"></i> Terms and Conditions</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6>1. Rental Agreement</h6>
+                <p>By renting a vehicle from Car Rental Service, you agree to all terms and conditions outlined below.</p>
+                
+                <h6>2. Driver Requirements</h6>
+                <p>Driver must be at least 21 years old and possess a valid driver's license.</p>
+                
+                <h6>3. Payment Terms</h6>
+                <p>Full payment is required at the time of booking. Security deposit will be collected at pickup.</p>
+                
+                <h6>4. Cancellation Policy</h6>
+                <p>Cancellations made 24 hours before pickup are eligible for a full refund.</p>
+                
+                <h6>5. Vehicle Usage</h6>
+                <p>Vehicle must be used for lawful purposes only. Smoking is prohibited in all vehicles.</p>
+                
+                <h6>6. Liability</h6>
+                <p>Renter is responsible for any damage or loss to the vehicle during the rental period.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,176 @@
+<!-- templates/profile.html - User Profile Page -->
+<!-- This page allows users to view and edit their profile information -->
+
+{% extends "base.html" %}
+
+{% block title %}My Profile - Car Rental Service{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Page Header -->
+    <div class="text-center mb-5">
+        <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" 
+             style="width: 100px; height: 100px;">
+            <i class="fas fa-user fa-3x"></i>
+        </div>
+        <h2>My Profile</h2>
+        <p class="text-muted">Manage your personal information and account settings</p>
+    </div>
+
+    <div class="row">
+        <!-- Profile Information Form -->
+        <div class="col-lg-8 mx-auto">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-user-edit"></i> Edit Profile Information</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('profile') }}">
+                        <!-- Full Name -->
+                        <div class="form-group mb-3">
+                            <label for="full_name" class="form-label">
+                                <i class="fas fa-id-card"></i> Full Name *
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="full_name" 
+                                   name="full_name" 
+                                   value="{{ user.full_name }}"
+                                   required>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="form-group mb-3">
+                            <label for="email" class="form-label">
+                                <i class="fas fa-envelope"></i> Email Address *
+                            </label>
+                            <input type="email" 
+                                   class="form-control" 
+                                   id="email" 
+                                   name="email" 
+                                   value="{{ user.email }}"
+                                   required>
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="form-group mb-3">
+                            <label for="phone" class="form-label">
+                                <i class="fas fa-phone"></i> Phone Number
+                            </label>
+                            <input type="tel" 
+                                   class="form-control" 
+                                   id="phone" 
+                                   name="phone" 
+                                   value="{{ user.phone if user.phone else '' }}">
+                            <small class="text-muted">Optional - for notifications and account recovery</small>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Change Password Section -->
+                        <h6 class="mb-3"><i class="fas fa-lock"></i> Change Password</h6>
+                        <p class="text-muted small">Leave blank if you don't want to change your password</p>
+
+                        <div class="form-group mb-3">
+                            <label for="new_password" class="form-label">
+                                <i class="fas fa-key"></i> New Password
+                            </label>
+                            <input type="password" 
+                                   class="form-control" 
+                                   id="new_password" 
+                                   name="new_password" 
+                                   placeholder="Enter new password (optional)">
+                            <small class="text-muted">Minimum 6 characters</small>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label for="confirm_new_password" class="form-label">
+                                <i class="fas fa-key"></i> Confirm New Password
+                            </label>
+                            <input type="password" 
+                                   class="form-control" 
+                                   id="confirm_new_password" 
+                                   name="confirm_new_password" 
+                                   placeholder="Confirm new password">
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('customer_dashboard') }}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Account Details Card -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-info-circle"></i> Account Details</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <p class="mb-1 text-muted small">Username</p>
+                            <p class="mb-0"><strong>{{ user.username }}</strong></p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="mb-1 text-muted small">Account Type</p>
+                            <p class="mb-0">
+                                {% if user.is_admin %}
+                                    <span class="badge bg-danger">Administrator</span>
+                                {% else %}
+                                    <span class="badge bg-success">Customer</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="mb-1 text-muted small">Member Since</p>
+                            <p class="mb-0"><strong>{{ user.created_at.strftime('%B %d, %Y') }}</strong></p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="mb-1 text-muted small">Account Status</p>
+                            <p class="mb-0"><span class="badge bg-success">Active</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Tips -->
+            <div class="alert alert-info mt-4">
+                <h6 class="alert-heading"><i class="fas fa-shield-alt"></i> Security Tips</h6>
+                <ul class="mb-0 small">
+                    <li>Use a strong, unique password for your account</li>
+                    <li>Never share your password with anyone</li>
+                    <li>Update your contact information to stay informed</li>
+                    <li>Log out from shared or public computers</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Password match validation
+    $('#confirm_new_password').on('input', function() {
+        const newPassword = $('#new_password').val();
+        const confirmPassword = $(this).val();
+        
+        if (newPassword && confirmPassword && newPassword !== confirmPassword) {
+            $(this).addClass('is-invalid');
+            if ($('#passwordMismatch').length === 0) {
+                $(this).after('<div id="passwordMismatch" class="text-danger small mt-1">Passwords do not match</div>');
+            }
+        } else {
+            $(this).removeClass('is-invalid');
+            $('#passwordMismatch').remove();
+        }
+    });
+</script>
+{% endblock %}
