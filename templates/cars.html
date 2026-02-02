@@ -61,7 +61,7 @@
                         <input type="number" 
                                class="form-control" 
                                name="min_price" 
-                               placeholder="$0"
+                               placeholder="Rs.0"
                                value="{{ request.args.get('min_price', '') }}">
                     </div>
 
@@ -70,7 +70,7 @@
                         <input type="number" 
                                class="form-control" 
                                name="max_price" 
-                               placeholder="$999"
+                               placeholder="Rs.999"
                                value="{{ request.args.get('max_price', '') }}">
                     </div>
 
@@ -160,7 +160,7 @@
                                 
                                 <!-- Price -->
                                 <div class="price-tag">
-                                    ${{ "%.2f"|format(car.daily_rate) }}
+                                    Rs.{{ "%.2f"|format(car.daily_rate) }}
                                     <small>/ day</small>
                                 </div>
                                 

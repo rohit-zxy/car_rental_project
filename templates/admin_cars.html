@@ -52,7 +52,7 @@
                                     <i class="fas fa-gas-pump"></i> {{ car.fuel_type }}
                                 </small>
                             </td>
-                            <td><strong class="text-success">${{ "%.2f"|format(car.daily_rate) }}</strong></td>
+                            <td><strong class="text-success">Rs.{{ "%.2f"|format(car.daily_rate) }}</strong></td>
                             <td>
                                 {% if car.is_available %}
                                     <span class="badge bg-success">Available</span>

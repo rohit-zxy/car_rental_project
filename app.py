@@ -291,7 +291,7 @@ def book_rental(car_id):
             db.session.add(rental)
             db.session.commit()
             
-            flash(f'Rental booked successfully! Total cost: ${total_cost:.2f}', 'success')
+            flash(f'Rental booked successfully! Total cost: Rs.{total_cost:.2f}', 'success')
             return redirect(url_for('customer_dashboard'))
             
         except ValueError:

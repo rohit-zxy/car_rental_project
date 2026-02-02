@@ -105,7 +105,7 @@
                                     {{ rental.start_date.strftime('%m/%d/%y') }} - {{ rental.end_date.strftime('%m/%d/%y') }}<br>
                                     <small class="text-muted">{{ rental.calculate_days() }} days</small>
                                 </td>
-                                <td><strong class="text-success">${{ "%.2f"|format(rental.total_cost) }}</strong></td>
+                                <td><strong class="text-success">Rs.{{ "%.2f"|format(rental.total_cost) }}</strong></td>
                                 <td>
                                     {% if rental.status == 'Pending' %}
                                         <span class="status-badge status-pending">Pending</span>
@@ -159,7 +159,7 @@
                     <h6 class="mb-0"><i class="fas fa-chart-line"></i> Business Overview</h6>
                 </div>
                 <div class="card-body">
-                    <p><strong>Total Revenue:</strong> <span class="text-success">${{ "%.2f"|format(recent_rentals|sum(attribute='total_cost') if recent_rentals else 0) }}</span></p>
+                    <p><strong>Total Revenue:</strong> <span class="text-success">Rs.{{ "%.2f"|format(recent_rentals|sum(attribute='total_cost') if recent_rentals else 0) }}</span></p>
                     <p><strong>Available Cars:</strong> {{ total_cars }}</p>
                     <p><strong>Active Customers:</strong> {{ total_users }}</p>
                     <p class="mb-0"><strong>Completion Rate:</strong> 
