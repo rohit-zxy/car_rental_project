@@ -1,145 +1,47 @@
-# QUICK START GUIDE
-# Car Rental Service - Get Started in 5 Minutes!
+# QUICK START
 
-## Step 1: Extract Files
-Extract all files from the zip to a folder on your computer.
+## 1) Install dependencies
 
-## Step 2: Install Python Dependencies
-Open terminal/command prompt in the project folder and run:
+From the project folder:
 
+    python3 -m venv venv
+    source venv/bin/activate
     pip install -r requirements.txt
 
-(If you get an error, try: python -m pip install -r requirements.txt)
+On Windows (PowerShell):
 
-## Step 3: Run the Application
-In the same terminal, run:
+    python -m venv venv
+    .\venv\Scripts\Activate.ps1
+    pip install -r requirements.txt
+
+## 2) Run the app
 
     python app.py
 
-(Or try: python3 app.py on Mac/Linux)
+## 3) Open in browser
 
-## Step 4: Open in Browser
-Open your web browser and go to:
+    http://localhost:5001
 
-    http://localhost:5000
+(Port is 5001 by default in app.py.)
 
-## Step 5: Login and Explore!
+## Demo logins
 
-### Try the Admin Account:
-- Username: admin
-- Password: admin123
-- Access: Full admin features (add/edit cars, manage bookings)
+Admin:
+- username: admin
+- password: admin123
 
-### Try the Customer Account:
-- Username: john_doe
-- Password: password123
-- Access: Book cars, view dashboard
+Customer:
+- username: john_doe
+- password: password123
 
-### Or Create Your Own Account:
-- Click "Register" in the navigation menu
-- Fill in the form
-- Start booking cars!
+## Common issues
 
-## What You Can Do:
+- Missing modules:
 
-### As a Customer:
-1. Browse available cars
-2. Filter cars by price, transmission, fuel type
-3. Book a rental by selecting dates
-4. View your booking history
-5. Cancel bookings
-6. Update your profile
+      pip install -r requirements.txt
 
-### As an Admin:
-1. View business statistics
-2. Add new cars to the fleet
-3. Edit existing car details
-4. Delete cars
-5. View all customer bookings
-6. Update rental status (Pending → Confirmed → Completed)
+- Port already used:
+  - Change `port=5001` in app.py.
 
-## Need Help?
-
-### Common Issues:
-
-**"Module not found" error?**
-→ Run: pip install -r requirements.txt
-
-**Port 5000 busy?**
-→ Edit app.py, change port=5000 to port=8000
-
-**Database error?**
-→ Delete car_rental.db file and restart
-
-**Can't access http://localhost:5000?**
-→ Make sure the terminal shows "Running on http://127.0.0.1:5000"
-
-## File Structure at a Glance:
-
-- app.py - Main application (all the backend code)
-- requirements.txt - List of Python packages needed
-- static/css/style.css - All the custom styling
-- static/js/main.js - All the JavaScript functionality
-- templates/ - All HTML pages
-  - base.html - Master template (navigation, footer)
-  - index.html - Home page
-  - login.html, register.html - Authentication
-  - cars.html, book_rental.html - Car browsing and booking
-  - customer_dashboard.html - User dashboard
-  - profile.html - User profile
-  - admin_*.html - Admin pages
-
-## Features Checklist:
-
-✓ User registration and login
-✓ Password security (hashing)
-✓ Browse cars with search/filter
-✓ Book rentals with date selection
-✓ Customer dashboard
-✓ Admin dashboard
-✓ Add/edit/delete cars
-✓ Manage all bookings
-✓ Responsive design (mobile-friendly)
-✓ Form validation
-✓ Error handling
-✓ Professional UI/UX
-
-## Tips for Your Assignment:
-
-1. **Run the Application First** - Make sure everything works
-2. **Test All Features** - Try both admin and customer accounts
-3. **Read the Comments** - The code has detailed explanations
-4. **Check README.md** - Full documentation with screenshots
-5. **Customize It** - Change colors, add features, make it yours!
-
-## Technology Stack:
-
-Backend:
-- Flask (Python web framework)
-- SQLAlchemy (Database)
-- SQLite (Database file)
-- Werkzeug (Password security)
-
-Frontend:
-- HTML5 & CSS3
-- Bootstrap 5.3 (Responsive design)
-- jQuery 3.6 (JavaScript)
-- Font Awesome 6.4 (Icons)
-
-## Database Tables:
-
-1. Users - Stores user accounts
-2. Cars - Stores car inventory
-3. Rentals - Stores booking information
-
-Relationships:
-- One User → Many Rentals
-- One Car → Many Rentals
-
-## Questions?
-
-Read the full README.md for detailed documentation!
-
----
-Happy Coding! 🚀
-Good luck with your assignment!
+- Reset local database:
+  - Delete `instance/car_rental.db` and rerun `python app.py`.
