@@ -544,7 +544,7 @@ def init_database():
                     image_url='https://images.unsplash.com/photo-1555215695-3004980ad54e?w=400'),
                 Car(brand='Ford', model='Mustang', year=2023, color='Red', seats=4,
                     transmission='Manual', fuel_type='Petrol', daily_rate=100.00,
-                    image_url='https://images.unsplash.com/photo-1584345604476-8ec5f8ec62c7?w=400'),
+                    image_url='https://images.unsplash.com/photo-1560801877-7bda6dd63e51?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8Zm9yZCUyMG11c3RhbmclMjBndHxlbnwwfHwwfHx8MA%3D%3D'),
                 Car(brand='Mercedes', model='C-Class', year=2022, color='Gray', seats=5,
                     transmission='Automatic', fuel_type='Diesel', daily_rate=110.00,
                     image_url='https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=400'),
